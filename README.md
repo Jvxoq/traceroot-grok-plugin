@@ -47,6 +47,31 @@ Hooks only save a small note and wake a background worker. They never slow down 
 The worker builds the spans and sends them to traceroot over OTLP/HTTP.
 Anything that fails to send stays on disk for 7 days and goes out on the next run.
 
+## What you trust when you install
+
+Grok runs a plugin's hooks only after you trust it, and `--trust` does that.
+Hooks run as your user, outside Grok's sandbox.
+This plugin has 9 hook entries in [`hooks/grok-hooks.json`](hooks/grok-hooks.json).
+Each one runs `python3 hooks/traceroot_hook.py`, which saves a small note under the state folder (`~/.grok/state/traceroot`) and starts a background worker.
+The worker reads Grok's transcript files and sends spans to your traceroot host.
+It writes nothing back into Grok, and the hooks fail open: they always exit 0, so a tracing error never stops Grok.
+The source is in [`traceroot_grok/`](traceroot_grok/).
+
+## Sending and retries
+
+The worker sends each finished step right away and the turn's root span last.
+A send that traceroot rejects, or one that cannot connect, stays on disk for 7 days.
+The next `grok` run in the same home folder sends it again with the same span ids, so nothing shows up twice.
+A run killed with SIGKILL runs no end hook, so its next run finishes the turn and marks it `unknown`.
+Set `TRACEROOT_PLUGIN_DEBUG=true` to see these steps in `debug.log`.
+
+## Privacy
+
+Your traceroot host receives what appears in the traces: prompts, the model's answers, tool inputs and outputs (these can hold commands and file contents), model names, token counts, and the git repo and branch.
+Long values are cut in the middle at 20000 characters. Change this with `TRACEROOT_PLUGIN_MAX_CHARS`.
+If your tools handle secrets, their inputs and outputs are part of the trace.
+Set `TRACEROOT_ENABLED=false` to turn tracing off.
+
 ## Check that it works
 
 No Grok account is needed to run the tests or the replay:

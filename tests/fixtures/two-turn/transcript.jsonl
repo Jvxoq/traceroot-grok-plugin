@@ -1,0 +1,8 @@
+{"role": "user", "message": {"content": [{"type": "text", "text": "<timestamp>Monday, Dec 1, 2026, 10:00 AM (UTC+0)</timestamp>\n<user_query>\nWhat does main.py print?\n</user_query>"}]}}
+{"role": "assistant", "message": {"content": [{"type": "text", "text": "Reading main.py.\n\n[REDACTED]"}, {"type": "tool_use", "name": "Read", "input": {"path": "main.py"}}]}}
+{"role": "assistant", "message": {"content": [{"type": "text", "text": "It prints hello."}]}}
+{"type": "turn_ended", "status": "success"}
+{"role": "user", "message": {"content": [{"type": "text", "text": "<timestamp>Monday, Dec 1, 2026, 10:01 AM (UTC+0)</timestamp>\n<user_query>\nRun it and list the folder.\n</user_query>"}]}}
+{"role": "assistant", "message": {"content": [{"type": "text", "text": "[REDACTED]"}, {"type": "tool_use", "name": "Shell", "input": {"command": "python main.py"}}, {"type": "tool_use", "name": "Glob", "input": {"glob_pattern": "*"}}]}}
+{"role": "assistant", "message": {"content": [{"type": "text", "text": "It printed hello. The folder has main.py."}]}}
+{"type": "turn_ended", "status": "success"}

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, format, test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # 3.11 is the oldest Python the worker supports.
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format
+        run: uv run ruff format --check .
+
+      - name: Test
+        run: uv run pytest -q
+
+      # Recording hooks run under bare python3.
+      - name: Grok CLI hook runs on Python 3.9
+        env:
+          HOME: ${{ runner.temp }}/grok-home
+        run: |
+          mkdir -p "$HOME/.grok"
+          echo '{"api_key": "tr-ci", "host_url": "http://127.0.0.1:9"}' > "$HOME/.grok/traceroot.json"
+          echo '{"hook_event_name":"UserPromptSubmit","sessionId":"ci","promptId":"t1","prompt":"hi","cwd":"/"}' \
+            | uv run --no-project --python 3.9 python hooks/traceroot_hook.py
+          grep -rq '"prompt": "hi"' "$HOME/.grok/state/traceroot/ci"

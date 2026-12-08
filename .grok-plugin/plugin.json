@@ -1,0 +1,8 @@
+{
+  "name": "traceroot-observability",
+  "version": "0.1.0",
+  "description": "Trace every Grok CLI agent turn to traceroot: prompt, model steps, tool calls and results.",
+  "author": { "name": "traceroot" },
+  "logo": "assets/logo.png",
+  "hooks": "hooks/grok-hooks.json"
+}

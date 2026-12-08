@@ -1,0 +1,3 @@
+{"role":"user","message":{"content":[{"type":"text","text":"<user_query>\nS_SUB go\n</user_query>"}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"step 0"},{"type":"tool_use","id":"call_1796686520789984000_0","name":"Task","input":{"description":"child job","prompt":"S_CHILD do it","subagent_type":"generalPurpose","run_in_background":false}}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"FINAL_ANSWER_MARKER"}]}}

@@ -1,0 +1,78 @@
+{
+  "sessionId": "7f670c1e-a70d-4675-a66e-62de01bfeb1d",
+  "updatedAt": "2026-12-07T23:47:40.039671+00:00",
+  "session": {
+    "inputTokens": 4444,
+    "outputTokens": 88,
+    "cachedReadTokens": 1332,
+    "cacheCreationTokens": 0,
+    "reasoningTokens": 0,
+    "totalTokens": 4532,
+    "modelCalls": 4,
+    "turnCount": 1,
+    "primaryModelId": "fake",
+    "modelUsage": {
+      "fake": {
+        "inputTokens": 4444,
+        "outputTokens": 88,
+        "cachedReadTokens": 1332,
+        "cacheCreationTokens": 0,
+        "reasoningTokens": 0,
+        "totalTokens": 4532,
+        "modelCalls": 4
+      }
+    }
+  },
+  "turns": [
+    {
+      "turnNumber": 1,
+      "endedAt": "2026-12-07T23:47:40.039671+00:00",
+      "turnId": "usage:e9eac3da-fb4b-4da6-af74-c4249cfe3fb6:39:0:1796687260038",
+      "inputTokens": 2222,
+      "outputTokens": 44,
+      "cachedReadTokens": 666,
+      "cacheCreationTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 2266,
+      "modelCalls": 2,
+      "turnCount": 1,
+      "primaryModelId": "fake",
+      "modelUsage": {
+        "fake": {
+          "inputTokens": 2222,
+          "outputTokens": 44,
+          "cachedReadTokens": 666,
+          "cacheCreationTokens": 0,
+          "reasoningTokens": 0,
+          "totalTokens": 2266,
+          "modelCalls": 2
+        }
+      }
+    },
+    {
+      "turnNumber": 1,
+      "endedAt": "2026-12-07T23:47:39.792041+00:00",
+      "turnId": "e9eac3da-fb4b-4da6-af74-c4249cfe3fb6",
+      "inputTokens": 2222,
+      "outputTokens": 44,
+      "cachedReadTokens": 666,
+      "cacheCreationTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 2266,
+      "modelCalls": 2,
+      "turnCount": 1,
+      "primaryModelId": "fake",
+      "modelUsage": {
+        "fake": {
+          "inputTokens": 2222,
+          "outputTokens": 44,
+          "cachedReadTokens": 666,
+          "cacheCreationTokens": 0,
+          "reasoningTokens": 0,
+          "totalTokens": 2266,
+          "modelCalls": 2
+        }
+      }
+    }
+  ]
+}

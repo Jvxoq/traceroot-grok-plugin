@@ -1,0 +1,8 @@
+Grok Turn [AGENT] 131 ms unknown
+    input: S_SLOW go
+    output: step 0
+  grok-agent [LLM] 131 ms
+      input: {"role": "user", "content": "S_SLOW go"}
+      output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "S…
+    Shell [TOOL] 0 ms
+        input: {"command": "sleep 25", "block_until_ms": 60000}

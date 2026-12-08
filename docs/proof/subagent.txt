@@ -1,0 +1,24 @@
+Grok Turn [AGENT] 385 ms completed
+    input: S_SUB go
+    output: FINAL_ANSWER_MARKER
+  fake [LLM] 344 ms
+      input: {"role": "user", "content": "S_SUB go"}
+      output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "T…
+    Task [TOOL] 192 ms
+        input: {"description": "child job", "prompt": "S_CHILD do it", "subagent_typ…
+        output: FINAL_ANSWER_MARKER
+      Grok Subagent [AGENT] 171 ms
+          input: S_CHILD do it
+          output: FINAL_ANSWER_MARKER
+        fake [LLM] 126 ms
+            input: {"role": "user", "content": "S_CHILD do it"}
+            output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "S…
+          Shell [TOOL] 35 ms
+              input: {"command": "echo CHILD_OUT"}
+              output: CHILD_OUT
+        fake [LLM] 45 ms in 2222, out 44, cached 666
+            input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668652088…
+            output: FINAL_ANSWER_MARKER
+  fake [LLM] 41 ms in 2222, out 44, cached 666
+      input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668652078…
+      output: FINAL_ANSWER_MARKER

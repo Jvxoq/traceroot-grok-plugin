@@ -1,0 +1,6 @@
+Grok Turn [AGENT] 138 ms error ERROR
+    input: S_FAIL go
+    output: Turn failed: API error (status 400 Bad Request): invalid_request_erro…
+  grok-agent [LLM] 138 ms
+      input: {"role": "user", "content": "S_FAIL go"}
+      output: Turn failed: API error (status 400 Bad Request): invalid_request_erro…

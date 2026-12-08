@@ -1,0 +1,12 @@
+Grok Turn [AGENT] 254 ms completed
+    input: S_ONE again
+    output: FINAL_ANSWER_MARKER
+  fake [LLM] 209 ms
+      input: {"role": "user", "content": "S_ONE again"}
+      output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "S…
+    Shell [TOOL] 37 ms
+        input: {"command": "echo TOOL_OUTPUT_MARKER"}
+        output: TOOL_OUTPUT_MARKER
+  fake [LLM] 45 ms in 2222, out 44, cached 666
+      input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668654212…
+      output: FINAL_ANSWER_MARKER

@@ -1,0 +1,103 @@
+{
+  "sessionId": "6cce7a90-fbdb-4c1d-97fa-f2e291178ef5",
+  "updatedAt": "2026-12-07T23:35:23.670220+00:00",
+  "session": {
+    "inputTokens": 6666,
+    "outputTokens": 132,
+    "cachedReadTokens": 1998,
+    "cacheCreationTokens": 0,
+    "reasoningTokens": 0,
+    "totalTokens": 6798,
+    "modelCalls": 6,
+    "turnCount": 2,
+    "primaryModelId": "fake",
+    "modelUsage": {
+      "fake": {
+        "inputTokens": 6666,
+        "outputTokens": 132,
+        "cachedReadTokens": 1998,
+        "cacheCreationTokens": 0,
+        "reasoningTokens": 0,
+        "totalTokens": 6798,
+        "modelCalls": 6
+      }
+    }
+  },
+  "turns": [
+    {
+      "turnNumber": 1,
+      "endedAt": "2026-12-07T23:35:23.408358+00:00",
+      "turnId": "fba00c6a-7256-42b4-928f-14adfb5b98eb",
+      "inputTokens": 2222,
+      "outputTokens": 44,
+      "cachedReadTokens": 666,
+      "cacheCreationTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 2266,
+      "modelCalls": 2,
+      "turnCount": 1,
+      "primaryModelId": "fake",
+      "modelUsage": {
+        "fake": {
+          "inputTokens": 2222,
+          "outputTokens": 44,
+          "cachedReadTokens": 666,
+          "cacheCreationTokens": 0,
+          "reasoningTokens": 0,
+          "totalTokens": 2266,
+          "modelCalls": 2
+        }
+      }
+    },
+    {
+      "turnNumber": 2,
+      "endedAt": "2026-12-07T23:35:23.525299+00:00",
+      "turnId": "usage:aa47f8e1-7af0-4c64-a2fa-29f9f42a1353:19:0:1796686523524",
+      "inputTokens": 2222,
+      "outputTokens": 44,
+      "cachedReadTokens": 666,
+      "cacheCreationTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 2266,
+      "modelCalls": 2,
+      "turnCount": 1,
+      "primaryModelId": "fake",
+      "modelUsage": {
+        "fake": {
+          "inputTokens": 2222,
+          "outputTokens": 44,
+          "cachedReadTokens": 666,
+          "cacheCreationTokens": 0,
+          "reasoningTokens": 0,
+          "totalTokens": 2266,
+          "modelCalls": 2
+        }
+      }
+    },
+    {
+      "turnNumber": 2,
+      "endedAt": "2026-12-07T23:35:23.670220+00:00",
+      "turnId": "bf0dcebc-18ee-4554-b4e1-83ded7eb85c7",
+      "inputTokens": 2222,
+      "outputTokens": 44,
+      "cachedReadTokens": 666,
+      "cacheCreationTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 2266,
+      "modelCalls": 2,
+      "turnCount": 1,
+      "primaryModelId": "fake",
+      "modelUsage": {
+        "fake": {
+          "inputTokens": 2222,
+          "outputTokens": 44,
+          "cachedReadTokens": 666,
+          "cacheCreationTokens": 0,
+          "reasoningTokens": 0,
+          "totalTokens": 2266,
+          "modelCalls": 2
+        }
+      }
+    }
+  ]
+}

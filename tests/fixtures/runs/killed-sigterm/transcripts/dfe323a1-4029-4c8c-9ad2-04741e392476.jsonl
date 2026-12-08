@@ -1,0 +1,2 @@
+{"role":"user","message":{"content":[{"type":"text","text":"<user_query>\nS_SLOW go\n</user_query>"}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"step 0"},{"type":"tool_use","id":"call_1796686555181267000_0","name":"Shell","input":{"command":"sleep 25","block_until_ms":60000}}]}}

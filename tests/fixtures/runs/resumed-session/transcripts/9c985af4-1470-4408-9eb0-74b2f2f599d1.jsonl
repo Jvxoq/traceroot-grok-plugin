@@ -1,0 +1,6 @@
+{"role":"user","message":{"content":[{"type":"text","text":"<user_query>\nS_ONE go\n</user_query>"}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"step 0"},{"type":"tool_use","id":"call_1796686502849584000_0","name":"Shell","input":{"command":"echo TOOL_OUTPUT_MARKER"}}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"FINAL_ANSWER_MARKER"}]}}
+{"role":"user","message":{"content":[{"type":"text","text":"<user_query>\nS_ONE again\n</user_query>"}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"step 0"},{"type":"tool_use","id":"call_1796686542129562000_0","name":"Shell","input":{"command":"echo TOOL_OUTPUT_MARKER"}}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"FINAL_ANSWER_MARKER"}]}}

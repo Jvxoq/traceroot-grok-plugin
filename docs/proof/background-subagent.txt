@@ -1,0 +1,36 @@
+Grok Turn [AGENT] 351 ms completed
+    input: S_SUBBG go
+    output: FINAL_ANSWER_MARKER
+  fake [LLM] 351 ms
+      input: {"role": "user", "content": "S_SUBBG go"}
+      output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "T…
+    Task [TOOL] 194 ms
+        input: {"description": "child job", "prompt": "S_CHILD do it", "subagent_typ…
+        output: FINAL_ANSWER_MARKER
+      Grok Subagent [AGENT] 194 ms
+          input: S_CHILD do it
+          output: FINAL_ANSWER_MARKER
+        fake [LLM] 156 ms
+            input: {"role": "user", "content": "S_CHILD do it"}
+            output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "S…
+          Shell [TOOL] 38 ms
+              input: {"command": "echo CHILD_OUT"}
+              output: CHILD_OUT
+        fake [LLM] 38 ms in 2222, out 44, cached 666
+            input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668652342…
+            output: FINAL_ANSWER_MARKER
+  fake [LLM] 64 ms in 2222, out 44, cached 666
+      input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668652329…
+      output: FINAL_ANSWER_MARKER
+Grok Turn [AGENT] 66 ms completed
+    input: Perform any necessary follow-up actions in response to the subagent c…
+    output: FINAL_ANSWER_MARKER
+  fake [LLM] 27 ms
+      input: {"role": "user", "content": "Perform any necessary follow-up actions …
+      output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "S…
+    Shell [TOOL] 27 ms
+        input: {"command": "echo CHILD_OUT"}
+        output: CHILD_OUT
+  fake [LLM] 39 ms in 2222, out 44, cached 666
+      input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668652358…
+      output: FINAL_ANSWER_MARKER

@@ -1,0 +1,20 @@
+Grok Turn [AGENT] 336 ms completed
+    input: S_PAR go
+    output: FINAL_ANSWER_MARKER
+  fake [LLM] 291 ms
+      input: {"role": "user", "content": "S_PAR go"}
+      output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "S…
+    Shell [TOOL] 38 ms
+        input: {"command": "echo PAR_A"}
+        output: PAR_A
+    Read [TOOL] 11 ms
+        input: {"path": "a.txt"}
+        output: 1→hi
+    Shell [TOOL] 9 ms
+        input: {"command": "exit 3"}
+    Read [TOOL] 4 ms
+        input: {"path": "missing.txt"}
+        output: File not found
+  fake [LLM] 44 ms in 2222, out 44, cached 666
+      input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668651610…
+      output: FINAL_ANSWER_MARKER

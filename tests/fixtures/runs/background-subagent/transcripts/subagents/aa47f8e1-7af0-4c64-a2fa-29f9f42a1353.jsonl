@@ -1,0 +1,4 @@
+{"role":"user","message":{"content":[{"type":"text","text":"<user_query>\nS_CHILD do it\n</user_query>"}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"step 0"},{"type":"tool_use","name":"Shell","input":{"command":"echo CHILD_OUT"}}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"FINAL_ANSWER_MARKER"}]}}
+{"type":"turn_ended","status":"success"}

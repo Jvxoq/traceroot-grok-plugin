@@ -1,0 +1,6 @@
+{"role":"user","message":{"content":[{"type":"text","text":"<user_query>\nS_ONE go\n</user_query>"}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"step 0"},{"type":"tool_use","id":"call_1796687259634754000_0","name":"Shell","input":{"command":"echo TOOL_OUTPUT_MARKER"}}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"FINAL_ANSWER_MARKER"}]}}
+{"role":"user","message":{"content":[{"type":"text","text":"<user_query>\nStop hook feedback:\n- S_ONE please check once more\n\n</user_query>"}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"step 0"},{"type":"tool_use","id":"call_1796687259926584000_0","name":"Shell","input":{"command":"echo TOOL_OUTPUT_MARKER"}}]}}
+{"role":"assistant","message":{"content":[{"type":"text","text":"FINAL_ANSWER_MARKER"}]}}

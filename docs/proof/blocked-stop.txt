@@ -1,0 +1,20 @@
+Grok Turn [AGENT] 578 ms completed
+    input: S_ONE go
+    output: FINAL_ANSWER_MARKER
+  fake [LLM] 253 ms
+      input: {"role": "user", "content": "S_ONE go"}
+      output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "S…
+    Shell [TOOL] 43 ms
+        input: {"command": "echo TOOL_OUTPUT_MARKER"}
+        output: TOOL_OUTPUT_MARKER
+  fake [LLM] 0 ms
+      input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668725963…
+      output: FINAL_ANSWER_MARKER
+  fake [LLM] 252 ms
+      output: {"role": "assistant", "content": "step 0", "tool_calls": [{"name": "S…
+    Shell [TOOL] 16 ms
+        input: {"command": "echo TOOL_OUTPUT_MARKER"}
+        output: TOOL_OUTPUT_MARKER
+  fake [LLM] 72 ms in 4444, out 88, cached 1332
+      input: {"role": "tool", "tool_results": [{"tool_call_id": "call_179668725992…
+      output: FINAL_ANSWER_MARKER

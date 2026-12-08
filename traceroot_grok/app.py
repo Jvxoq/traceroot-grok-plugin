@@ -15,4 +15,4 @@ TRACER = "traceroot.grok"
 def home() -> Path:
     """GROK_HOME replaces ~/.grok for user config and state."""
     override = os.environ.get("GROK_HOME")
-    return Path(override) if override else Path.home() / HOME
+    return Path(override).expanduser() if override else Path.home() / HOME

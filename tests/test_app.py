@@ -15,8 +15,15 @@ CODE = (
 )
 
 
-def test_home_defaults_to_grok():
+def test_home_defaults_to_grok(monkeypatch):
+    monkeypatch.delenv("GROK_HOME", raising=False)
     assert app.home() == Path.home() / ".grok"
+
+
+def test_grok_home_expands_a_leading_tilde(monkeypatch):
+    """GROK_HOME=~/x must mean the home folder, not a "~" folder under the current one."""
+    monkeypatch.setenv("GROK_HOME", "~/x")
+    assert app.home() == Path.home() / "x"
 
 
 def test_shared_switch_turns_tracing_off(isolated, monkeypatch):

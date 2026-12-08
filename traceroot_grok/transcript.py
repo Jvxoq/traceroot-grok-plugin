@@ -1,10 +1,12 @@
-"""Read message transcripts (JSONL) and store turns and model steps.
+"""Read message transcripts (JSONL) and hold the turn and model step types.
 
-Line shapes this reader accepts:
+This module reads one line at a time. It does not decide where a turn starts or ends.
+Later parts do that.
+
+Line shapes the line readers accept:
   {"role": "user", "message": {"content": [{"type": "text", "text": "<timestamp>..</timestamp>\\n<user_query>..</user_query>"}]}}
   {"role": "assistant", "message": {"content": [{"type": "text", "text": ".."},
                                                 {"type": "tool_use", "name": "Shell", "input": {..}}]}}
-  {"type": "turn_ended", "status": "success"}
 
 Each assistant line is one model step.
 Thinking shows up as the literal text "[REDACTED]" and is dropped.
@@ -113,33 +115,3 @@ def assistant_step(rec: dict, *, keep_ids: bool = False) -> Step:
 
 def user_text(rec: dict) -> str:
     return clean_user_text(_joined_text(_blocks(rec)))
-
-
-def _end_status(rec: dict) -> str:
-    """completed, aborted or error. A cancelled turn can also be recorded as an error."""
-    status = str(rec.get("status") or "")
-    if status == "error" and re.search(r"user_stopped|cancell?ed", str(rec.get("error")), re.I):
-        return "aborted"
-    return "completed" if status == "success" else status
-
-
-def all_turns(records: list[dict]) -> list[Turn]:
-    """Return every turn in the transcript, oldest first."""
-    turns: list[Turn] = []
-    for rec in records:
-        role = rec.get("role")
-        if role == "user":
-            turns.append(Turn(len(turns), user_text(rec)))
-        elif not turns:
-            continue
-        elif rec.get("type") == "turn_ended":
-            turns[-1].ended = True
-            turns[-1].status = _end_status(rec)
-        elif role == "assistant":
-            turns[-1].steps.append(assistant_step(rec))
-    return turns
-
-
-def has_turn_markers(records: list[dict]) -> bool:
-    """True if this transcript includes turn_ended lines."""
-    return any(r.get("type") == "turn_ended" for r in records)

@@ -195,8 +195,12 @@ def _remove_if_unused(d: Path) -> None:
         with conversation_lock(d.name):
             if time.time_ns() - max(f.stat().st_mtime_ns for f in d.iterdir()) < UNUSED_TTL_NS:
                 return
-            if (d / "pending").exists():
-                (d / "pending").rmdir()  # fails if not empty, which keeps the folder
+            pending = d / "pending"
+            if pending.exists():
+                # A hook killed in the middle of save_pending leaves a .tmp file with a prompt in it.
+                for tmp in pending.glob("*.tmp"):
+                    tmp.unlink(missing_ok=True)
+                pending.rmdir()  # fails if a turn is still in it, which keeps the folder
             # A hook killed in the middle of a write leaves a .tmp file.
             names = (
                 "events.jsonl",
@@ -228,7 +232,8 @@ def drop_stale_everywhere() -> None:
             kept = [e for e in events if now_ns - int(e.get("ts_ns") or 0) < EVENT_TTL_NS]
             if len(kept) != len(events):
                 write_events(cid, kept)
-    for file in STATE_ROOT.glob("*/sent-*.jsonl"):
+    # A pending write killed halfway leaves a .tmp file that no later write replaces.
+    for file in [*STATE_ROOT.glob("*/sent-*.jsonl"), *STATE_ROOT.glob("*/pending/*.tmp")]:
         try:
             if now_ns - file.stat().st_mtime_ns >= EVENT_TTL_NS:
                 file.unlink(missing_ok=True)
@@ -242,10 +247,13 @@ def _pending_dir(conversation_id: str) -> Path:
     return d
 
 
+_PENDING_NAME = re.compile(r"\d{20}-(.+)")  # the stop time is zero-padded to 20 digits
+
+
 def _key_of(f: Path) -> str | None:
     """The turn key in "<stop time>-<key>.json", or None for a name not in that shape."""
-    parts = f.stem.split("-", 1)
-    return parts[1] if len(parts) == 2 else None
+    m = _PENDING_NAME.fullmatch(f.stem)
+    return m.group(1) if m else None
 
 
 def _pending_file(conversation_id: str, key: str) -> Path | None:
@@ -310,7 +318,8 @@ def requeue_pending(conversation_id: str, key: str, now_ns: int) -> None:
 def session_pending(conversation_id: str) -> bool:
     """True if this conversation has an unsent turn."""
     return any(
-        p.parent.parent.name == _safe(conversation_id) for p in STATE_ROOT.glob("*/pending/*.json")
+        p.parent.parent.name == _safe(conversation_id) and _key_of(p)
+        for p in STATE_ROOT.glob("*/pending/*.json")
     )
 
 

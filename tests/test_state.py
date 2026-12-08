@@ -84,20 +84,27 @@ def test_requeue_moves_turn_to_back(isolated):
     assert [r["key"] for r in state.list_pending(now)] == ["b", "a"]
 
 
-@pytest.fixture
-def stray(isolated):
-    """A file a user dropped in a conversation's pending/ dir, with no "-" in its name."""
+@pytest.fixture(params=["notes.json", "backup-old.json", "2026-backup.json"])
+def stray(isolated, request):
+    """A file a user dropped in a conversation's pending/ dir.
+
+    It has no "-", or a "-" with no 20-digit stop time before it. Neither is a turn.
+    """
     state.save_pending("c1", "k0", pending("k0", time.time_ns()))
-    file = state.STATE_ROOT / "c1" / "pending" / "notes.json"
+    file = state.STATE_ROOT / "c1" / "pending" / request.param
     file.write_text("{}")
     return file
 
 
 def test_stray_pending_file_skipped_by_lookups(stray):
-    """A file with no "-" in its name must not crash the stop hook's pending checks."""
+    """A stray file must not count as a turn in the stop hook's pending checks."""
     state.drop_pending("c1", "k0")
 
-    assert (state.has_pending("c1", "k0"), state.has_pending("c1", "notes")) == (False, False)
+    assert (
+        state.has_pending("c1", "k0"),
+        state.has_pending("c1", stray.stem.split("-")[-1]),
+        state.session_pending("c1"),
+    ) == (False, False, False)
 
 
 def test_stray_pending_file_survives_cap_drop(isolated, stray, monkeypatch):
@@ -159,6 +166,169 @@ def test_unused_folder_with_pending_file_kept_whole(isolated):
     state.drop_stale_everywhere()
 
     assert (folder / "pending" / "notes.json").exists() and (folder / "state.json").exists()
+
+
+def test_unused_folder_with_killed_pending_write_removed(isolated):
+    """A hook killed before its rename leaves a .tmp with the prompt in it. It must not stay."""
+    folder = conversation("old")
+    state.save_pending("old", "k", pending("k", time.time_ns(), "old"))
+    state.drop_pending("old", "k")
+    leftover = folder / "pending" / f"{1:020d}-k.tmp"
+    leftover.write_text('{"prompt": "secret"}')
+    age("old", state.UNUSED_TTL_NS)
+
+    state.drop_stale_everywhere()
+
+    assert not folder.exists()
+
+
+def test_old_pending_tmp_removed_in_a_live_conversation(isolated):
+    """The folder is in use, so only the 7 day rule can remove the leftover."""
+    folder = conversation("c1")
+    old, fresh = (folder / "pending" / f"{n:020d}-k.tmp" for n in (1, 2))
+    old.write_text("{}")
+    fresh.write_text("{}")
+    then = time.time_ns() - state.EVENT_TTL_NS
+    os.utime(old, ns=(then, then))
+
+    state.drop_stale_everywhere()
+
+    assert (old.exists(), fresh.exists(), (folder / "state.json").exists()) == (False, True, True)
+
+
+def test_prune_notes_drops_notes_silent_for_seven_days(isolated):
+    now = time.time_ns()
+    day = 24 * 3600 * 10**9
+    with state.conversation_lock("c1"):
+        state.write_notes(
+            "c1",
+            [
+                {"turn": "old", "updated_ns": now - 7 * day},
+                {"turn": "new", "updated_ns": now - 7 * day + 60 * 10**9},
+                {"turn": "never-updated"},
+            ],
+        )
+
+    state.prune_notes(now)
+
+    assert [n["turn"] for n in state.read_notes("c1")] == ["new"]
+
+
+def test_list_notes_reads_every_conversation(isolated):
+    for cid in ("c1", "c2"):
+        with state.conversation_lock(cid):
+            state.write_notes(cid, [{"turn": cid}])
+
+    assert sorted(n["turn"] for n in state.list_notes()) == ["c1", "c2"]
+
+
+def test_sent_spans_are_remembered_per_run_and_destination(isolated):
+    state.add_sent("c1", "turn-1", "cloud", [{"id": "a", "start": 1}, {"id": "b", "start": 2}])
+    state.add_sent("c1", "turn-1", "cloud", [{"id": "c", "start": 3}])
+
+    assert set(state.load_sent("c1", "turn-1", "cloud")) == {"a", "b", "c"}
+    assert state.load_sent("c1", "turn-1", "other") == {}
+    assert state.load_sent("c1", "turn-2", "cloud") == {}
+
+
+def test_sent_file_with_half_a_line_still_takes_the_next_entry(isolated):
+    """A killed write leaves half a line. The next add must not be eaten by it."""
+    state.add_sent("c1", "k", "cloud", [{"id": "a", "start": 1}])
+    sent = next((state.STATE_ROOT / "c1").glob("sent-*.jsonl"))
+    with open(sent, "a", encoding="utf-8") as fh:
+        fh.write('\n{"id": "half", "sta')
+
+    state.add_sent("c1", "k", "cloud", [{"id": "b", "start": 2}])
+
+    assert set(state.load_sent("c1", "k", "cloud")) == {"a", "b"}
+
+
+def test_sent_entries_without_an_id_or_an_integer_start_are_ignored(isolated):
+    entries = [{"id": "ok", "start": 1}, {"start": 2}, {"id": "x", "start": "1"}, {"id": "y"}]
+    state.add_sent("c1", "k", "cloud", entries)
+
+    assert set(state.load_sent("c1", "k", "cloud")) == {"ok"}
+
+
+def test_drop_sent_forgets_the_run(isolated):
+    state.add_sent("c1", "k", "cloud", [{"id": "a", "start": 1}])
+
+    state.drop_sent("c1", "k", "cloud")
+    state.drop_sent("c1", "k", "cloud")  # already gone is fine
+
+    assert state.load_sent("c1", "k", "cloud") == {}
+
+
+def test_old_sent_file_removed_by_cleanup(isolated):
+    state.add_sent("c1", "k", "cloud", [{"id": "a", "start": 1}])
+    age("c1", state.EVENT_TTL_NS)
+
+    state.drop_stale_everywhere()
+
+    assert state.load_sent("c1", "k", "cloud") == {}
+
+
+def test_send_lock_is_taken_by_one_process_at_a_time(isolated):
+    with state.send_lock("c1") as first, state.send_lock("c1") as held_twice:
+        pass
+    with state.send_lock("c1") as again:
+        pass
+
+    assert (first, held_twice, again) == (True, False, True)
+
+
+def test_try_lock_waits_for_a_lock_that_is_released_in_time(isolated, tmp_path):
+    import threading
+
+    path = tmp_path / "x.lock"
+    ready, release = threading.Event(), threading.Event()
+
+    def hold():
+        with state.try_lock(path):
+            ready.set()
+            release.wait(5)
+
+    thread = threading.Thread(target=hold)
+    thread.start()
+    ready.wait(5)
+    threading.Timer(0.3, release.set).start()
+    try:
+        with state.try_lock(path, wait_s=5) as acquired:
+            assert acquired is True
+    finally:
+        release.set()
+        thread.join()
+
+
+def test_conversation_lock_makes_hooks_take_turns(isolated):
+    import threading
+
+    order = []
+    inside, release = threading.Event(), threading.Event()
+
+    def first():
+        with state.conversation_lock("c1"):
+            order.append("first in")
+            inside.set()
+            release.wait(5)
+            order.append("first out")
+
+    def second():
+        with state.conversation_lock("c1"):
+            order.append("second in")
+
+    t1 = threading.Thread(target=first)
+    t1.start()
+    inside.wait(5)
+    t2 = threading.Thread(target=second)
+    t2.start()
+    time.sleep(0.2)  # the second hook is now waiting on the lock
+    order.append("second waiting")
+    release.set()
+    t1.join()
+    t2.join()
+
+    assert order == ["first in", "second waiting", "first out", "second in"]
 
 
 def mode(path):

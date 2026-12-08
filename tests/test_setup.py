@@ -1,5 +1,6 @@
 """The setup command that runs when the image is built, not in the job."""
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -9,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SETUP = ROOT / "hooks" / "traceroot_setup.py"
 
 
-def run_setup(tmp_path, *, uv: str | None, home: Path | None = None, python: str | None = None):
+def run_setup(tmp_path, *, uv: str | None, home: Path | None = None):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
     if uv is not None:
@@ -24,7 +25,7 @@ def run_setup(tmp_path, *, uv: str | None, home: Path | None = None, python: str
         PATH=str(bin_dir),
     )
     return subprocess.run(
-        [python or sys.executable, str(SETUP)],
+        [sys.executable, str(SETUP)],
         capture_output=True,
         text=True,
         env=env,
@@ -33,30 +34,6 @@ def run_setup(tmp_path, *, uv: str | None, home: Path | None = None, python: str
 
 
 READY_UV = "#!/bin/sh\necho ready\nexit 0\n"
-
-
-def fake_python(tmp_path, *, answer: str = "ready", code: int = 0) -> Path:
-    """An interpreter that answers the package check, so the test needs no packages.
-
-    It runs the setup script itself with the real interpreter, but keeps its own path
-    as argv[0]. So the script's sys.executable is this fake, and its package check
-    gets the canned answer instead of importing traceroot for real.
-    """
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir(exist_ok=True)
-    (bin_dir / "python3").symlink_to(sys.executable)
-    fake = bin_dir / "python"
-    fake.write_text(
-        f"""#!/usr/bin/env python3
-import os, sys
-if sys.argv[1:2] == [{str(SETUP)!r}]:
-    os.execv(os.path.realpath(sys.executable), [sys.argv[0], *sys.argv[1:]])
-print({answer!r}, end="")
-sys.exit({code})
-"""
-    )
-    fake.chmod(0o755)
-    return fake
 
 
 def test_setup_is_ready_with_uv(tmp_path):
@@ -75,21 +52,44 @@ def test_setup_says_what_uv_could_not_install(tmp_path):
     assert "the network is down" in proc.stderr
 
 
-def test_setup_without_uv_still_checks_the_packages(tmp_path):
-    python = fake_python(tmp_path)
+def load_setup():
+    spec = importlib.util.spec_from_file_location("traceroot_setup", SETUP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
-    proc = run_setup(tmp_path, uv=None, python=str(python))
 
-    assert (proc.returncode, proc.stderr) == (0, "")
+def test_setup_without_uv_checks_the_packages_with_this_python(monkeypatch):
+    setup = load_setup()
+    seen = []
+
+    def fake_run(command, **kwargs):
+        seen.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="ready\n", stderr="")
+
+    monkeypatch.setattr(setup.shutil, "which", lambda name: None)
+    monkeypatch.setattr(setup.subprocess, "run", fake_run)
+
+    assert setup._packages({}) == (True, "ready")
+    assert seen[0][0] == sys.executable
+    assert seen[0][-1] == "--setup"
 
 
-def test_setup_without_uv_says_what_the_package_check_said(tmp_path):
-    python = fake_python(tmp_path, answer="missing ImportError: no traceroot", code=1)
+def test_setup_without_uv_says_what_the_package_check_said(monkeypatch):
+    setup = load_setup()
+    monkeypatch.setattr(setup.shutil, "which", lambda name: None)
+    monkeypatch.setattr(
+        setup.subprocess,
+        "run",
+        lambda command, **kwargs: subprocess.CompletedProcess(
+            command, 1, stdout="missing ImportError: no traceroot\n", stderr=""
+        ),
+    )
 
-    proc = run_setup(tmp_path, uv=None, python=str(python))
+    ready, said = setup._packages({})
 
-    assert proc.returncode == 1
-    assert "missing ImportError: no traceroot" in proc.stderr
+    assert not ready
+    assert "missing ImportError: no traceroot" in said
 
 
 def test_setup_reports_an_unwritable_state_folder(tmp_path):
